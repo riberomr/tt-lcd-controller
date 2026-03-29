@@ -3,7 +3,17 @@
 # Get the absolute path to this script's directory
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
-# Generate the service file dynamically with the correct absolute paths
+# 1. Create virtual environment if it doesn't exist
+if [ ! -d "$DIR/venv" ]; then
+    echo "Creating virtual environment..."
+    python3 -m venv "$DIR/venv"
+fi
+
+# 2. Install/Update requirements
+echo "Installing/Updating requirements..."
+"$DIR/venv/bin/pip" install -r "$DIR/requirements.txt"
+
+# 3. Generate the service file dynamically with the correct absolute paths
 cat > tt-lcd.service <<EOF
 [Unit]
 Description=Thermaltake AIO Segment LCD Controller
@@ -12,6 +22,8 @@ After=network.target
 [Service]
 Type=simple
 WorkingDirectory=$DIR
+# Load environment variables from .env if it exists
+EnvironmentFile=-$DIR/.env
 ExecStart="$DIR/venv/bin/python" main.py
 Restart=on-failure
 RestartSec=10
@@ -20,16 +32,16 @@ RestartSec=10
 WantedBy=default.target
 EOF
 
-# Ensure user systemd directory exists
+# 4. Ensure user systemd directory exists
 mkdir -p ~/.config/systemd/user/
 
-# Copy the service file
+# 5. Copy the service file
 cp tt-lcd.service ~/.config/systemd/user/
 
-# Reload systemd user daemon
+# 6. Reload systemd user daemon
 systemctl --user daemon-reload
 
-# Enable and start the service
+# 7. Enable and start the service
 systemctl --user enable tt-lcd.service --now
 
 echo "============================================="

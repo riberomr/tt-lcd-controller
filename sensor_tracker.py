@@ -25,18 +25,25 @@ class SensorTracker:
         self.cached_stats = {}
 
     def maybe_load_it87_driver(self):
-        """Attempts to load the it87 driver if the motherboard is an AORUS B450 ELITE."""
+        """Attempts to load the it87 driver if the motherboard is an AORUS B450 ELITE or if forced via env var."""
         try:
-            board_path = "/sys/devices/virtual/dmi/id/board_name"
-            if not os.path.exists(board_path):
-                return
-
-            with open(board_path, 'r') as f:
-                board_name = f.read().strip().upper()
+            # Check environment variable first for explicit control
+            force_load = os.environ.get('TT_LOAD_IT87', 'false').lower() == 'true'
             
-            # Use a broad check for AORUS B450 variants
-            if "AORUS" in board_name and "B450" in board_name:
-                logging.info(f"Detected motherboard: {board_name}. Checking it87 driver...")
+            board_name = ""
+            board_path = "/sys/devices/virtual/dmi/id/board_name"
+            if os.path.exists(board_path):
+                with open(board_path, 'r') as f:
+                    board_name = f.read().strip().upper()
+            
+            # Load if forced OR if it's the specific known hardware
+            is_specific_hardware = "AORUS" in board_name and "B450" in board_name
+            
+            if force_load or is_specific_hardware:
+                if force_load:
+                    logging.info("TT_LOAD_IT87 is enabled. Checking it87 driver...")
+                else:
+                    logging.info(f"Detected motherboard: {board_name}. Checking it87 driver...")
                 
                 # Check if it's already loaded
                 res = subprocess.run(["lsmod"], capture_output=True, text=True)

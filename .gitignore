@@ -31,6 +31,8 @@ windows/
 *.exe
 *.dll
 *.pak
+tt-lcd.service
+.env
 
 # IDEs
 .vscode/

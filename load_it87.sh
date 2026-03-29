@@ -4,7 +4,9 @@
 
 KVER=$(uname -r)
 MODULE_PATH="/usr/lib/modules/$KVER/kernel/drivers/hwmon/it87.ko"
-SOURCE_PATH="/home/martins/it87/it87.ko"
+# Use TT_IT87_DRIVER_PATH if set, otherwise default to a relative path
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+SOURCE_PATH="${TT_IT87_DRIVER_PATH:-$DIR/it87/it87.ko}"
 
 if [ ! -f "$SOURCE_PATH" ]; then
     echo "Error: Driver not found in $SOURCE_PATH"

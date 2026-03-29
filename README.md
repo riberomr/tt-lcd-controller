@@ -1,6 +1,6 @@
-# Thermaltake AIO Segment LCD Controller (Linux)
+# Thermaltake LA240-S ARGB Sync AIO Liquid Cooler LCD Controller (Linux)
 
-A lightweight Linux driver and Python bridge for Thermaltake AIO segment LCD displays. This script reverse engineers the USB protocol used by the native Windows application to communicate with the LCD screen, allowing it to natively run on Linux with minimal resource usage (~1% CPU, 30MB RAM).
+A lightweight Linux driver and Python bridge for Thermaltake LA240-S ARGB Sync AIO Liquid Cooler LCD Controller. This script reverse engineers the USB protocol used by the native Windows application to communicate with the LCD screen, allowing it to natively run on Linux with minimal resource usage (~1% CPU, 30MB RAM).
 
 ## Features
 - Reads hardware CPU temperatures via `psutil` natively (`k10temp` for AMD Ryzen, etc).
@@ -19,6 +19,19 @@ source venv/bin/activate
 pip install pyusb psutil
 # Optional: pip install pynvml (for NVIDIA GPU monitoring)
 ```
+
+## Special Hardware Configuration (IT87 Driver)
+
+This project includes a helper script (`load_it87.sh`) specifically designed to load the `it87` driver with the `ignore_resource_conflict=1` parameter. This is necessary for some Gigabyte motherboards (like the AORUS B450 series) to report fan RPM correctly in Linux.
+
+### Enabling the IT87 Helper
+
+By default, the script attempts to detect if you are running on an AORUS B450 motherboard. You can explicitly enable or disable this behavior using the `TT_LOAD_IT87` environment variable:
+
+- `export TT_LOAD_IT87=true`: Force the helper to run.
+- `export TT_LOAD_IT87=false`: Disable the helper (default for non-AORUS B450 boards).
+
+If you have a different motherboard that requires special drivers, you should modify `load_it87.sh` and the recruitment logic in `sensor_tracker.py`.
 
 ## Installation
 Ensure your virtual environment is properly configured, and then run the installer script:
