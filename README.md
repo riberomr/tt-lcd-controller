@@ -1,5 +1,8 @@
 # Thermaltake LA240-S ARGB Sync AIO Liquid Cooler LCD Controller (Linux)
 
+> [!CAUTION]
+> **DISCLAIMER:** This project is an unofficial, community-made tool. It is not affiliated with, authorized, maintained, sponsored, or endorsed by Thermaltake or any of its affiliates. Use it at your own risk.
+
 A lightweight Linux driver and Python bridge for Thermaltake LA240-S ARGB Sync AIO Liquid Cooler LCD Controller. This script reverse engineers the USB protocol used by the native Windows application to communicate with the LCD screen, allowing it to natively run on Linux with minimal resource usage (~1% CPU, 30MB RAM).
 
 ## Features
