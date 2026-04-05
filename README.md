@@ -27,25 +27,42 @@ pip install pyusb psutil
 
 This project includes a helper script (`load_it87.sh`) specifically designed to load the `it87` driver with the `ignore_resource_conflict=1` parameter. This is necessary for some Gigabyte motherboards (like the AORUS B450 series) to report fan RPM correctly in Linux.
 
-### Setting up the IT87 Driver
+### Setting up the IT87 Driver (with DKMS)
 
-If you haven't already, you must clone and build the `it87` driver in the project root:
+For modern kernels, you should use **DKMS** to ensure the custom driver remains active after kernel updates (optional, for motherboards that do not work out of the box):
 
-1. **Clone the driver repository:**
+1. **Install dependencies:**
+   ```bash
+   # On openSUSE (tested):
+   sudo zypper install dkms kernel-default-devel
+
+   # On Ubuntu / Debian / Pop!_OS:
+   sudo apt install dkms linux-headers-$(uname -r)
+
+   # On Fedora:
+   sudo dnf install dkms kernel-devel
+
+   # On Arch Linux:
+   sudo pacman -S dkms linux-headers
+   ```
+2. **Download and Build with DKMS:**
+   This step is necessary if your motherboard does not natively report fan RPMs.
+   Clone the driver repository and install it:
    ```bash
    git clone https://github.com/groeck/it87.git
-   ```
-2. **Build the driver:**
-   ```bash
    cd it87
-   make
+   sudo make dkms
    cd ..
    ```
-3. **Verify permissions:**
-   Ensure `load_it87.sh` is executable:
-   ```bash
-   chmod +x load_it87.sh
-   ```
+
+### Using the Helper Script
+
+The project includes a helper script (`load_it87.sh`) that correctly flags the driver for Gigabyte `it8686` chips (using `ignore_resource_conflict=1 force_id=0x8686`).
+
+Ensure it is executable:
+```bash
+chmod +x load_it87.sh
+```
 
 ### Enabling the IT87 Helper
 
