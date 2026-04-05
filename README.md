@@ -27,9 +27,29 @@ pip install pyusb psutil
 
 This project includes a helper script (`load_it87.sh`) specifically designed to load the `it87` driver with the `ignore_resource_conflict=1` parameter. This is necessary for some Gigabyte motherboards (like the AORUS B450 series) to report fan RPM correctly in Linux.
 
+### Setting up the IT87 Driver
+
+If you haven't already, you must clone and build the `it87` driver in the project root:
+
+1. **Clone the driver repository:**
+   ```bash
+   git clone https://github.com/groeck/it87.git
+   ```
+2. **Build the driver:**
+   ```bash
+   cd it87
+   make
+   cd ..
+   ```
+3. **Verify permissions:**
+   Ensure `load_it87.sh` is executable:
+   ```bash
+   chmod +x load_it87.sh
+   ```
+
 ### Enabling the IT87 Helper
 
-By default, the script attempts to detect if you are running on an AORUS B450 motherboard. You can explicitly enable or disable this behavior using the `TT_LOAD_IT87` environment variable:
+By default, the script attempts to detect if you are running on an AORUS B450 motherboard. You can explicitly enable or disable this behavior using the `TT_LOAD_IT87` environment variable in your `.env` file:
 
 - `export TT_LOAD_IT87=true`: Force the helper to run.
 - `export TT_LOAD_IT87=false`: Disable the helper (default for non-AORUS B450 boards).
